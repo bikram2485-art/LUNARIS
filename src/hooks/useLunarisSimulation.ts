@@ -22,6 +22,69 @@ export interface HistoryEntry {
   inputs: SimulationInputs;
 }
 
+function isSavedScenarioRecord(value: unknown): value is SavedScenario {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const candidate = value as Partial<SavedScenario>;
+  return (
+    typeof candidate.id === 'string' &&
+    candidate.id.length > 0 &&
+    typeof candidate.name === 'string' &&
+    Boolean(candidate.inputs) &&
+    typeof candidate.inputs?.siteId === 'string' &&
+    typeof candidate.inputs?.siteName === 'string' &&
+    Boolean(candidate.physics) &&
+    typeof candidate.physics?.achievableWaterKg === 'number' &&
+    Number.isFinite(candidate.physics.achievableWaterKg) &&
+    typeof candidate.physics?.achievableOxygenKg === 'number' &&
+    Number.isFinite(candidate.physics.achievableOxygenKg) &&
+    Boolean(candidate.physics?.thermal) &&
+    Boolean(candidate.physics?.monteCarlo)
+  );
+}
+
+function isHistoryEntryRecord(value: unknown): value is HistoryEntry {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const candidate = value as Partial<HistoryEntry>;
+  return (
+    typeof candidate.simulationId === 'string' &&
+    candidate.simulationId.length > 0 &&
+    typeof candidate.siteName === 'string' &&
+    typeof candidate.excavatedMassKg === 'number' &&
+    Number.isFinite(candidate.excavatedMassKg) &&
+    typeof candidate.achievableWaterKg === 'number' &&
+    Number.isFinite(candidate.achievableWaterKg) &&
+    typeof candidate.achievableOxygenKg === 'number' &&
+    Number.isFinite(candidate.achievableOxygenKg) &&
+    typeof candidate.energyFeasibility === 'string' &&
+    Boolean(candidate.inputs) &&
+    typeof candidate.inputs?.siteId === 'string'
+  );
+}
+
+function loadSavedScenariosFromStorage(): SavedScenario[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_SCENARIOS_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(isSavedScenarioRecord);
+  } catch {
+    return [];
+  }
+}
+
+function loadHistoryFromStorage(): HistoryEntry[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_HISTORY_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(isHistoryEntryRecord);
+  } catch {
+    return [];
+  }
+}
+
 export function useLunarisSimulation() {
   const [inputs, setInputs] = useState<SimulationInputs>(() =>
     createInputsForSite('shackleton_rim')
@@ -30,28 +93,13 @@ export function useLunarisSimulation() {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [savedScenarios, setSavedScenarios] = useState<SavedScenario[]>(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_SCENARIOS_KEY);
-      if (!raw) return [];
-      const parsed = JSON.parse(raw) as SavedScenario[];
-      return parsed.filter((s) => Boolean(s?.physics?.thermal && s?.physics?.monteCarlo));
-    } catch {
-      return [];
-    }
-  });
-
-  const [history, setHistory] = useState<HistoryEntry[]>(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_HISTORY_KEY);
-      return raw ? (JSON.parse(raw) as HistoryEntry[]) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [savedScenarios, setSavedScenarios] = useState<SavedScenario[]>(loadSavedScenariosFromStorage);
+  const [history, setHistory] = useState<HistoryEntry[]>(loadHistoryFromStorage);
 
   const savedScenariosRef = useRef(savedScenarios);
   savedScenariosRef.current = savedScenarios;
+
+  const lastValidSimulationRef = useRef<SimulationResponse | null>(null);
 
   useEffect(() => {
     try {
@@ -69,7 +117,7 @@ export function useLunarisSimulation() {
     }
   }, [history]);
 
-  // Seed two comparative baseline scenarios on first launch if empty
+  // Seed comparative baseline scenarios on first launch if empty
   const seededRef = useRef(false);
   useEffect(() => {
     if (seededRef.current || savedScenarios.length > 0) return;
@@ -133,49 +181,88 @@ export function useLunarisSimulation() {
     seedBaselineScenarios();
   }, [savedScenarios.length]);
 
+  const activeAbortControllerRef = useRef<AbortController | null>(null);
+
   useEffect(() => {
     let cancelled = false;
     const timer = setTimeout(async () => {
+      if (activeAbortControllerRef.current) {
+        activeAbortControllerRef.current.abort();
+      }
+      const controller = new AbortController();
+      activeAbortControllerRef.current = controller;
+
       setIsLoading(true);
       setError(null);
       try {
-        const result = await runSimulationApi(inputs, savedScenariosRef.current);
+        const result = await runSimulationApi(
+          inputs,
+          savedScenariosRef.current,
+          controller.signal
+        );
         if (!cancelled) {
-          setSimulation(result);
-          setHistory((prev) => {
-            const entry: HistoryEntry = {
-              simulationId: result.physics.simulationId,
-              timestampIso: result.physics.timestampIso,
-              siteName: result.inputs.siteName,
-              excavatedMassKg: result.physics.excavatedMassKg,
-              achievableWaterKg: result.physics.achievableWaterKg,
-              achievableOxygenKg: result.physics.achievableOxygenKg,
-              energyFeasibility: result.physics.energyFeasibility,
-              inputs: result.inputs,
-            };
-            const filtered = prev.filter(
-              (item) =>
-                item.inputs.siteId !== entry.inputs.siteId ||
-                item.achievableWaterKg !== entry.achievableWaterKg ||
-                item.achievableOxygenKg !== entry.achievableOxygenKg
+          if (result.valid) {
+            lastValidSimulationRef.current = result;
+            setSimulation(result);
+            setHistory((prev) => {
+              const entry: HistoryEntry = {
+                simulationId: result.physics.simulationId,
+                timestampIso: result.physics.timestampIso,
+                siteName: result.inputs.siteName,
+                excavatedMassKg: result.physics.excavatedMassKg,
+                achievableWaterKg: result.physics.achievableWaterKg,
+                achievableOxygenKg: result.physics.achievableOxygenKg,
+                energyFeasibility: result.physics.energyFeasibility,
+                inputs: result.inputs,
+              };
+              const filtered = prev.filter(
+                (item) =>
+                  item.inputs.siteId !== entry.inputs.siteId ||
+                  item.achievableWaterKg !== entry.achievableWaterKg ||
+                  item.achievableOxygenKg !== entry.achievableOxygenKg
+              );
+              return [entry, ...filtered].slice(0, 8);
+            });
+          } else {
+            const lastValid = lastValidSimulationRef.current;
+            setSimulation(
+              lastValid
+                ? {
+                    ...lastValid,
+                    valid: false,
+                    issues: result.issues,
+                  }
+                : result
             );
-            return [entry, ...filtered].slice(0, 8);
-          });
+          }
         }
       } catch (err) {
+        const isAbort =
+          (err instanceof DOMException && err.name === 'AbortError') ||
+          (typeof err === 'object' &&
+            err !== null &&
+            (err as { name?: string }).name === 'AbortError');
+        if (isAbort) {
+          return;
+        }
         if (!cancelled) {
           setError(err instanceof Error ? err.message : 'Simulation failed.');
         }
       } finally {
-        if (!cancelled) {
+        if (!cancelled && activeAbortControllerRef.current === controller) {
+          activeAbortControllerRef.current = null;
           setIsLoading(false);
         }
       }
-    }, 150);
+    }, 250);
 
     return () => {
       cancelled = true;
       clearTimeout(timer);
+      if (activeAbortControllerRef.current) {
+        activeAbortControllerRef.current.abort();
+        activeAbortControllerRef.current = null;
+      }
     };
   }, [inputs]);
 

@@ -18,7 +18,7 @@ export function validateSimulationInputs(raw: Partial<SimulationInputs>): {
     max: number,
     fallback: number,
     field: string,
-    label: string
+    label: string,
   ): number => {
     const num = typeof val === 'number' ? val : Number(val);
     if (!Number.isFinite(num)) {
@@ -65,7 +65,7 @@ export function validateSimulationInputs(raw: Partial<SimulationInputs>): {
       160,
       48,
       'diurnalAmplitudeK',
-      'Diurnal amplitude (K)'
+      'Diurnal amplitude (K)',
     ),
     regolithThermalConductivityWmK: clamp(
       raw.regolithThermalConductivityWmK ?? 0.012,
@@ -73,7 +73,7 @@ export function validateSimulationInputs(raw: Partial<SimulationInputs>): {
       0.08,
       0.012,
       'regolithThermalConductivityWmK',
-      'Thermal conductivity (W/m·K)'
+      'Thermal conductivity (W/m·K)',
     ),
     regolithSpecificHeatJKgK: clamp(
       raw.regolithSpecificHeatJKgK ?? 840,
@@ -81,7 +81,7 @@ export function validateSimulationInputs(raw: Partial<SimulationInputs>): {
       1200,
       840,
       'regolithSpecificHeatJKgK',
-      'Specific heat capacity (J/kg·K)'
+      'Specific heat capacity (J/kg·K)',
     ),
     illuminationPct: clamp(raw.illuminationPct, 0, 100, 78, 'illuminationPct', 'Illumination (%)'),
     solarExposureHours: clamp(
@@ -90,7 +90,7 @@ export function validateSimulationInputs(raw: Partial<SimulationInputs>): {
       708,
       240,
       'solarExposureHours',
-      'Solar exposure duration (h)'
+      'Solar exposure duration (h)',
     ),
     solarPanelAreaM2: clamp(
       raw.solarPanelAreaM2,
@@ -98,7 +98,7 @@ export function validateSimulationInputs(raw: Partial<SimulationInputs>): {
       2000,
       65,
       'solarPanelAreaM2',
-      'Solar panel area (m²)'
+      'Solar panel area (m²)',
     ),
     solarPanelEfficiencyPct: clamp(
       raw.solarPanelEfficiencyPct,
@@ -106,7 +106,7 @@ export function validateSimulationInputs(raw: Partial<SimulationInputs>): {
       45,
       28,
       'solarPanelEfficiencyPct',
-      'Solar panel efficiency (%)'
+      'Solar panel efficiency (%)',
     ),
     panelOrientationDeg: clamp(
       raw.panelOrientationDeg,
@@ -114,7 +114,7 @@ export function validateSimulationInputs(raw: Partial<SimulationInputs>): {
       80,
       15,
       'panelOrientationDeg',
-      'Panel off-axis angle (°)'
+      'Panel off-axis angle (°)',
     ),
     shadingPct: clamp(raw.shadingPct, 0, 100, 12, 'shadingPct', 'Terrain shading (%)'),
     auxiliaryPowerKw: clamp(
@@ -123,7 +123,7 @@ export function validateSimulationInputs(raw: Partial<SimulationInputs>): {
       500,
       8,
       'auxiliaryPowerKw',
-      'Auxiliary/tethered power (kW)'
+      'Auxiliary/tethered power (kW)',
     ),
     storedEnergyKwh: clamp(
       raw.storedEnergyKwh,
@@ -131,7 +131,7 @@ export function validateSimulationInputs(raw: Partial<SimulationInputs>): {
       25000,
       320,
       'storedEnergyKwh',
-      'Stored energy reserve (kWh)'
+      'Stored energy reserve (kWh)',
     ),
     storageDistributionEffPct: clamp(
       raw.storageDistributionEffPct ?? 90,
@@ -139,7 +139,7 @@ export function validateSimulationInputs(raw: Partial<SimulationInputs>): {
       99,
       90,
       'storageDistributionEffPct',
-      'Storage & bus efficiency (%)'
+      'Storage & bus efficiency (%)',
     ),
     energyStrategy,
     customWaterEnergySharePct: clamp(
@@ -148,7 +148,7 @@ export function validateSimulationInputs(raw: Partial<SimulationInputs>): {
       100,
       50,
       'customWaterEnergySharePct',
-      'Custom water energy share (%)'
+      'Custom water energy share (%)',
     ),
     excavationAreaM2: clamp(
       raw.excavationAreaM2,
@@ -156,7 +156,7 @@ export function validateSimulationInputs(raw: Partial<SimulationInputs>): {
       1000,
       25,
       'excavationAreaM2',
-      'Excavation area (m²)'
+      'Excavation area (m²)',
     ),
     excavationDepthM: clamp(
       raw.excavationDepthM,
@@ -164,7 +164,7 @@ export function validateSimulationInputs(raw: Partial<SimulationInputs>): {
       4.0,
       0.45,
       'excavationDepthM',
-      'Excavation depth (m)'
+      'Excavation depth (m)',
     ),
     regolithDensityKgM3: clamp(
       raw.regolithDensityKgM3,
@@ -172,7 +172,7 @@ export function validateSimulationInputs(raw: Partial<SimulationInputs>): {
       2500,
       1650,
       'regolithDensityKgM3',
-      'Regolith density (kg/m³)'
+      'Regolith density (kg/m³)',
     ),
     excavatorCapacityKgHr: clamp(
       raw.excavatorCapacityKgHr,
@@ -180,7 +180,7 @@ export function validateSimulationInputs(raw: Partial<SimulationInputs>): {
       5000,
       320,
       'excavatorCapacityKgHr',
-      'Excavator capacity (kg/h)'
+      'Excavator capacity (kg/h)',
     ),
     allowSequentialTailingsReuse: Boolean(raw.allowSequentialTailingsReuse ?? false),
     waterFeedstockSharePct: clamp(
@@ -189,7 +189,7 @@ export function validateSimulationInputs(raw: Partial<SimulationInputs>): {
       100,
       50,
       'waterFeedstockSharePct',
-      'Water feedstock share (%)'
+      'Water feedstock share (%)',
     ),
     iceConcentrationPct: clamp(
       raw.iceConcentrationPct,
@@ -197,7 +197,7 @@ export function validateSimulationInputs(raw: Partial<SimulationInputs>): {
       25,
       0.8,
       'iceConcentrationPct',
-      'Assumed ice concentration (%)'
+      'Assumed ice concentration (%)',
     ),
     waterRecoveryEfficiencyPct: clamp(
       raw.waterRecoveryEfficiencyPct,
@@ -205,7 +205,7 @@ export function validateSimulationInputs(raw: Partial<SimulationInputs>): {
       98,
       72,
       'waterRecoveryEfficiencyPct',
-      'Water recovery efficiency (%)'
+      'Water recovery efficiency (%)',
     ),
     thermalContainmentEffPct: clamp(
       raw.thermalContainmentEffPct,
@@ -213,7 +213,7 @@ export function validateSimulationInputs(raw: Partial<SimulationInputs>): {
       98,
       65,
       'thermalContainmentEffPct',
-      'Thermal containment efficiency (%)'
+      'Thermal containment efficiency (%)',
     ),
     oxygenMethod,
     chemicallyBoundOxygenPct: clamp(
@@ -222,7 +222,7 @@ export function validateSimulationInputs(raw: Partial<SimulationInputs>): {
       50,
       42,
       'chemicallyBoundOxygenPct',
-      'Chemically bound oxygen (%)'
+      'Chemically bound oxygen (%)',
     ),
     ilmeniteFractionPct: clamp(
       raw.ilmeniteFractionPct ?? 3.0,
@@ -230,7 +230,7 @@ export function validateSimulationInputs(raw: Partial<SimulationInputs>): {
       25,
       3.0,
       'ilmeniteFractionPct',
-      'Ilmenite FeTiO3 fraction (%)'
+      'Ilmenite FeTiO3 fraction (%)',
     ),
     hydrogenRecycleEffPct: clamp(
       raw.hydrogenRecycleEffPct ?? 97.5,
@@ -238,7 +238,7 @@ export function validateSimulationInputs(raw: Partial<SimulationInputs>): {
       99.8,
       97.5,
       'hydrogenRecycleEffPct',
-      'H2 recycle efficiency (%)'
+      'H2 recycle efficiency (%)',
     ),
     carbonRecoveryEffPct: clamp(
       raw.carbonRecoveryEffPct ?? 96.0,
@@ -246,7 +246,7 @@ export function validateSimulationInputs(raw: Partial<SimulationInputs>): {
       99.5,
       96.0,
       'carbonRecoveryEffPct',
-      'Carbon/CH4 recovery efficiency (%)'
+      'Carbon/CH4 recovery efficiency (%)',
     ),
     recoverableOxygenFractionPct: clamp(
       raw.recoverableOxygenFractionPct,
@@ -254,7 +254,7 @@ export function validateSimulationInputs(raw: Partial<SimulationInputs>): {
       38,
       3.2,
       'recoverableOxygenFractionPct',
-      'Recoverable oxygen fraction (%)'
+      'Recoverable oxygen fraction (%)',
     ),
     oxygenExtractionEfficiencyPct: clamp(
       raw.oxygenExtractionEfficiencyPct,
@@ -262,7 +262,7 @@ export function validateSimulationInputs(raw: Partial<SimulationInputs>): {
       98,
       68,
       'oxygenExtractionEfficiencyPct',
-      'Oxygen extraction efficiency (%)'
+      'Oxygen extraction efficiency (%)',
     ),
     oxygenProcessingTempK: clamp(
       raw.oxygenProcessingTempK,
@@ -270,7 +270,7 @@ export function validateSimulationInputs(raw: Partial<SimulationInputs>): {
       2300,
       1173,
       'oxygenProcessingTempK',
-      'Oxygen reactor temperature (K)'
+      'Oxygen reactor temperature (K)',
     ),
     iceUncertaintyPct: clamp(
       raw.iceUncertaintyPct ?? 35,
@@ -278,7 +278,7 @@ export function validateSimulationInputs(raw: Partial<SimulationInputs>): {
       80,
       35,
       'iceUncertaintyPct',
-      'Ice concentration uncertainty (%)'
+      'Ice concentration uncertainty (%)',
     ),
     densityUncertaintyPct: clamp(
       raw.densityUncertaintyPct ?? 8,
@@ -286,7 +286,7 @@ export function validateSimulationInputs(raw: Partial<SimulationInputs>): {
       25,
       8,
       'densityUncertaintyPct',
-      'Regolith density uncertainty (%)'
+      'Regolith density uncertainty (%)',
     ),
     powerUncertaintyPct: clamp(
       raw.powerUncertaintyPct ?? 12,
@@ -294,7 +294,7 @@ export function validateSimulationInputs(raw: Partial<SimulationInputs>): {
       35,
       12,
       'powerUncertaintyPct',
-      'Available power uncertainty (%)'
+      'Available power uncertainty (%)',
     ),
     efficiencyUncertaintyPct: clamp(
       raw.efficiencyUncertaintyPct ?? 12,
@@ -302,7 +302,7 @@ export function validateSimulationInputs(raw: Partial<SimulationInputs>): {
       30,
       12,
       'efficiencyUncertaintyPct',
-      'Recovery efficiency uncertainty (%)'
+      'Recovery efficiency uncertainty (%)',
     ),
   };
 
@@ -331,7 +331,8 @@ export function validateSimulationInputs(raw: Partial<SimulationInputs>): {
     issues.push({
       field: 'illuminationPct',
       severity: 'warning',
-      message: 'Zero solar illumination with zero auxiliary power or battery storage leaves 0 kWh available.',
+      message:
+        'Zero solar illumination with zero auxiliary power or battery storage leaves 0 kWh available.',
     });
   }
 

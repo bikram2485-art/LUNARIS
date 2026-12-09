@@ -17,11 +17,7 @@ const NAV_ITEMS: Array<{ id: AppView; label: string }> = [
   { id: 'scenarios', label: 'Scenarios' },
 ];
 
-export const Navbar: React.FC<NavbarProps> = ({
-  activeView,
-  onNavigate,
-  onOpenAssistant,
-}) => {
+export const Navbar: React.FC<NavbarProps> = ({ activeView, onNavigate, onOpenAssistant }) => {
   const [mobileOpen, setMobileOpen] = React.useState(false);
 
   const handlePrimaryAction = () => {
@@ -52,11 +48,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 key={item.id}
                 type="button"
+                aria-current={isActive ? 'page' : undefined}
                 onClick={() => onNavigate(item.id)}
                 className={`relative py-1 text-sm font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 rounded-sm ${
-                  isActive
-                    ? 'text-cyan-300'
-                    : 'text-slate-400 hover:text-slate-100'
+                  isActive ? 'text-cyan-300' : 'text-slate-400 hover:text-slate-100'
                 }`}
               >
                 {item.label}
@@ -85,9 +80,14 @@ export const Navbar: React.FC<NavbarProps> = ({
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             className="md:hidden inline-flex items-center justify-center rounded border border-slate-800 p-2 text-slate-300 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+            aria-expanded={mobileOpen}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
           >
-            {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            {mobileOpen ? (
+              <X className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Menu className="h-4 w-4" aria-hidden="true" />
+            )}
           </button>
         </div>
       </div>
@@ -99,6 +99,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               key={item.id}
               type="button"
+              aria-current={activeView === item.id ? 'page' : undefined}
               onClick={() => {
                 onNavigate(item.id);
                 setMobileOpen(false);

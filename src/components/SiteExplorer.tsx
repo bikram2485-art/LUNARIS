@@ -61,7 +61,8 @@ export const SiteExplorer: React.FC<SiteExplorerProps> = ({
     const lat = Number((-90 + (dist / 48) * 12).toFixed(2));
     const lon = Number((((Math.atan2(dy, dx) * 180) / Math.PI + 360) % 360).toFixed(1));
     // Illustrative crater-bowl elevation profile relative to South Pole datum
-    const estElevM = dist < 13 ? Math.round(-4100 + dist * 290) : Math.round(900 - (dist - 15) * 45);
+    const estElevM =
+      dist < 13 ? Math.round(-4100 + dist * 290) : Math.round(900 - (dist - 15) * 45);
     setHoveredCoords({ lat, lon, estElevM });
 
     if (dragging) {
@@ -100,7 +101,7 @@ export const SiteExplorer: React.FC<SiteExplorerProps> = ({
           className="inline-flex items-center gap-2 rounded border border-cyan-400/50 bg-cyan-500 px-5 py-2.5 text-xs font-semibold text-slate-950 hover:bg-cyan-400 transition-colors whitespace-nowrap shrink-0"
         >
           <span>Simulate Selected Site</span>
-          <ArrowRight className="h-4 w-4" />
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
 
@@ -109,7 +110,7 @@ export const SiteExplorer: React.FC<SiteExplorerProps> = ({
         <div className="lg:col-span-7 bg-[#0B101B] border border-slate-800 rounded p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <Compass className="h-4 w-4 text-cyan-400" />
+              <Compass className="h-4 w-4 text-cyan-400" aria-hidden="true" />
               <h2 className="font-display text-sm font-semibold text-white">
                 Interactive South Pole Schematic &amp; Environmental Overlay Map
               </h2>
@@ -122,7 +123,7 @@ export const SiteExplorer: React.FC<SiteExplorerProps> = ({
                 aria-label="Zoom in map"
                 className="rounded border border-slate-700 bg-[#07090E] p-1.5 text-slate-300 hover:border-cyan-400/50"
               >
-                <ZoomIn className="h-3.5 w-3.5" />
+                <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
               <button
                 type="button"
@@ -130,7 +131,7 @@ export const SiteExplorer: React.FC<SiteExplorerProps> = ({
                 aria-label="Zoom out map"
                 className="rounded border border-slate-700 bg-[#07090E] p-1.5 text-slate-300 hover:border-cyan-400/50"
               >
-                <ZoomOut className="h-3.5 w-3.5" />
+                <ZoomOut className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
               <button
                 type="button"
@@ -138,7 +139,7 @@ export const SiteExplorer: React.FC<SiteExplorerProps> = ({
                 aria-label="Reset map view"
                 className="rounded border border-slate-700 bg-[#07090E] px-2 py-1 text-[11px] font-mono text-slate-300 hover:border-cyan-400/50 inline-flex items-center gap-1"
               >
-                <RotateCcw className="h-3 w-3" />
+                <RotateCcw className="h-3 w-3" aria-hidden="true" />
                 <span>{zoom.toFixed(1)}×</span>
               </button>
             </div>
@@ -147,7 +148,7 @@ export const SiteExplorer: React.FC<SiteExplorerProps> = ({
           {/* Layer Overlay Toggles */}
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <span className="inline-flex items-center gap-1 text-slate-400 mr-1">
-              <Layers className="h-3.5 w-3.5" />
+              <Layers className="h-3.5 w-3.5" aria-hidden="true" />
               Overlays:
             </span>
             {(
@@ -161,11 +162,12 @@ export const SiteExplorer: React.FC<SiteExplorerProps> = ({
               <button
                 key={key}
                 type="button"
+                aria-pressed={overlays[key]}
                 onClick={() => setOverlays((o) => ({ ...o, [key]: !o[key] }))}
                 className={`px-2.5 py-1 rounded border text-[11px] transition-colors ${
                   overlays[key]
                     ? 'border-cyan-500/40 bg-cyan-500/15 text-cyan-200'
-                    : 'border-slate-800 bg-[#07090E] text-slate-500'
+                    : 'border-slate-800 bg-[#07090E] text-slate-400'
                 }`}
               >
                 {label}
@@ -287,10 +289,10 @@ export const SiteExplorer: React.FC<SiteExplorerProps> = ({
                           site.category === 'psr_interior'
                             ? '#38BDF8'
                             : site.category === 'equatorial_mare'
-                            ? '#F59E0B'
-                            : site.category === 'custom'
-                            ? '#A78BFA'
-                            : '#22D3EE'
+                              ? '#F59E0B'
+                              : site.category === 'custom'
+                                ? '#A78BFA'
+                                : '#22D3EE'
                         }
                         stroke="#07090E"
                         strokeWidth="0.35"
@@ -318,7 +320,7 @@ export const SiteExplorer: React.FC<SiteExplorerProps> = ({
                 ? `Cursor: ${hoveredCoords.lat}° lat, ${hoveredCoords.lon}° lon · Est. Elev ${hoveredCoords.estElevM} m`
                 : 'Drag to pan · Use controls to zoom · Click marker to load preset'}
             </span>
-            <span className="text-[11px] text-slate-500">
+            <span className="text-[11px] text-slate-400">
               Schematic Polar Projection (Equatorial Mare shown off-pole)
             </span>
           </div>
@@ -331,18 +333,25 @@ export const SiteExplorer: React.FC<SiteExplorerProps> = ({
               <img
                 src="/src/assets/images/lunar_psr_crater_1796735940244.jpg"
                 alt="Lunar polar crater rim and shadowed interior basin"
+                width={1200}
+                height={896}
+                loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 onError={() => setPsrImgError(true)}
                 className="h-full w-full object-cover"
               />
             ) : (
-              <div className="h-full w-full flex items-center justify-center text-xs font-mono text-slate-500">
-                Lunar Crater Reference
+              <div className="h-full w-full flex flex-col items-center justify-center gap-1.5 bg-gradient-to-br from-[#0B101B] via-[#111827] to-[#07090E] px-6 pb-8 text-center">
+                <Compass className="h-5 w-5 text-slate-400" aria-hidden="true" />
+                <span className="text-xs font-mono text-slate-400">
+                  Lunar polar crater rim and shadowed interior basin
+                </span>
               </div>
             )}
             <div className="absolute inset-0 bg-gradient-to-t from-[#0B101B] via-transparent to-transparent" />
             <div className="absolute bottom-3 left-4 right-4 flex items-baseline justify-between gap-2">
-              <h3 className="font-display text-lg font-bold text-white">{selectedSite.name}</h3>
+              <h2 className="font-display text-lg font-bold text-white">{selectedSite.name}</h2>
               <span className="font-mono text-xs tabular-nums text-cyan-300">
                 {selectedSite.coordinates.lat}°, {selectedSite.coordinates.lon}° ·{' '}
                 {selectedSite.coordinates.elevationM} m
@@ -362,25 +371,27 @@ export const SiteExplorer: React.FC<SiteExplorerProps> = ({
 
             <div className="grid grid-cols-2 gap-3 border-y border-slate-800 py-3 font-mono tabular-nums text-xs">
               <div>
-                <span className="text-slate-500 block">Mean Temp / Swing</span>
+                <span className="text-slate-400 block">Mean Temp / Swing</span>
                 <span className="text-slate-100 font-semibold">
-                  {selectedSite.defaults.surfaceTempK} K (±{selectedSite.defaults.diurnalAmplitudeK} K)
+                  {selectedSite.defaults.surfaceTempK} K (±{selectedSite.defaults.diurnalAmplitudeK}{' '}
+                  K)
                 </span>
               </div>
               <div>
-                <span className="text-slate-500 block">Illumination / k</span>
+                <span className="text-slate-400 block">Illumination / k</span>
                 <span className="text-slate-100 font-semibold">
-                  {selectedSite.defaults.illuminationPct}% · {selectedSite.defaults.thermalConductivityWmK} W/mK
+                  {selectedSite.defaults.illuminationPct}% ·{' '}
+                  {selectedSite.defaults.thermalConductivityWmK} W/mK
                 </span>
               </div>
               <div>
-                <span className="text-slate-500 block">Assumed Ice (Ci)</span>
+                <span className="text-slate-400 block">Assumed Ice (Ci)</span>
                 <span className="text-cyan-300 font-semibold">
                   {(selectedSite.defaults.iceConcentration * 100).toFixed(1)}% wt
                 </span>
               </div>
               <div>
-                <span className="text-slate-500 block">Bound O₂ / Ilmenite</span>
+                <span className="text-slate-400 block">Bound O₂ / Ilmenite</span>
                 <span className="text-amber-300 font-semibold">
                   {(selectedSite.defaults.chemicallyBoundOxygenFraction * 100).toFixed(0)}% ·{' '}
                   {selectedSite.defaults.ilmeniteFractionPct}% FeTiO₃
@@ -390,7 +401,7 @@ export const SiteExplorer: React.FC<SiteExplorerProps> = ({
 
             <div className="rounded border border-slate-800 bg-[#07090E] p-3 text-xs text-slate-400 space-y-1">
               <div className="flex items-center gap-1.5 font-medium text-slate-200">
-                <Info className="h-3.5 w-3.5 text-amber-400" />
+                <Info className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
                 <span>Site Limitations</span>
               </div>
               <p className="leading-relaxed">{selectedSite.uncertaintyNote}</p>
@@ -400,53 +411,57 @@ export const SiteExplorer: React.FC<SiteExplorerProps> = ({
       </div>
 
       {/* Site Cards Selector */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
-        {LUNAR_SITE_PRESETS.map((site) => {
-          const isSelected = site.id === selectedSite.id;
-          return (
-            <button
-              key={site.id}
-              type="button"
-              onClick={() => onSelectSite(site.id)}
-              className={`text-left rounded border p-4 transition-colors flex flex-col justify-between ${
-                isSelected
-                  ? 'border-cyan-400 bg-cyan-500/10'
-                  : 'border-slate-800 bg-[#0B101B] hover:border-slate-700'
-              }`}
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2 font-mono text-[11px] mb-1">
-                  <span className="text-slate-400">
-                    {site.coordinates.lat}°, {site.coordinates.lon}°
-                  </span>
-                  <span className={getCategoryStyle(site.dataStatusSummary)}>
-                    {site.dataStatusSummary}
-                  </span>
-                </div>
-                <h3 className="font-display text-sm font-semibold text-white">{site.name}</h3>
-                <p className="mt-1 text-xs text-slate-400 line-clamp-2">{site.regionLabel}</p>
-              </div>
-              <div className="mt-3 pt-2.5 border-t border-slate-800/80 grid grid-cols-2 gap-2 font-mono text-[11px] tabular-nums">
+      <section aria-label="Lunar site presets">
+        <h2 className="sr-only">Lunar Site Selection</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
+          {LUNAR_SITE_PRESETS.map((site) => {
+            const isSelected = site.id === selectedSite.id;
+            return (
+              <button
+                key={site.id}
+                type="button"
+                aria-pressed={isSelected}
+                onClick={() => onSelectSite(site.id)}
+                className={`text-left rounded border p-4 transition-colors flex flex-col justify-between ${
+                  isSelected
+                    ? 'border-cyan-400 bg-cyan-500/10'
+                    : 'border-slate-800 bg-[#0B101B] hover:border-slate-700'
+                }`}
+              >
                 <div>
-                  <span className="text-slate-500 block">Temp</span>
-                  <span className="text-slate-200">{site.defaults.surfaceTempK} K</span>
+                  <div className="flex items-center justify-between gap-2 font-mono text-[11px] mb-1">
+                    <span className="text-slate-400">
+                      {site.coordinates.lat}°, {site.coordinates.lon}°
+                    </span>
+                    <span className={getCategoryStyle(site.dataStatusSummary)}>
+                      {site.dataStatusSummary}
+                    </span>
+                  </div>
+                  <h3 className="font-display text-sm font-semibold text-white">{site.name}</h3>
+                  <p className="mt-1 text-xs text-slate-400 line-clamp-2">{site.regionLabel}</p>
                 </div>
-                <div>
-                  <span className="text-slate-500 block">Illum</span>
-                  <span className="text-slate-200">{site.defaults.illuminationPct}%</span>
+                <div className="mt-3 pt-2.5 border-t border-slate-800/80 grid grid-cols-2 gap-2 font-mono text-[11px] tabular-nums">
+                  <div>
+                    <span className="text-slate-400 block">Temp</span>
+                    <span className="text-slate-200">{site.defaults.surfaceTempK} K</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 block">Illum</span>
+                    <span className="text-slate-200">{site.defaults.illuminationPct}%</span>
+                  </div>
                 </div>
-              </div>
-            </button>
-          );
-        })}
-      </div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
 
       {/* Data Provenance & Scientific Citation Table */}
       <div className="bg-[#0B101B] border border-slate-800 rounded p-5 space-y-4">
         <div>
-          <h3 className="font-display text-base font-semibold text-white">
+          <h2 className="font-display text-base font-semibold text-white">
             Parameter Data Provenance — {selectedSite.name}
-          </h3>
+          </h2>
           <p className="text-xs text-slate-400 mt-0.5">
             Distinguishing Measured site observations, Derived model products, Analogous location
             references, and Hypothetical assumptions.
@@ -468,20 +483,24 @@ export const SiteExplorer: React.FC<SiteExplorerProps> = ({
               {selectedSite.provenance.map((row) => (
                 <tr key={row.parameterGroup} className="align-top text-slate-300">
                   <td className="py-3 pr-4 font-medium text-white">{row.parameterGroup}</td>
-                  <td className={`py-3 pr-4 font-mono font-semibold ${getCategoryStyle(row.category)}`}>
+                  <td
+                    className={`py-3 pr-4 font-mono font-semibold ${getCategoryStyle(row.category)}`}
+                  >
                     {row.category}
                   </td>
                   <td className="py-3 pr-4">
                     <div className="text-slate-200">{row.sourceName}</div>
-                    <div className="text-[11px] text-slate-500 mt-0.5">{row.measurementLocation}</div>
+                    <div className="text-[11px] text-slate-400 mt-0.5">
+                      {row.measurementLocation}
+                    </div>
                   </td>
                   <td className="py-3 pr-4 font-mono text-[11px] text-slate-400">
                     <div>{row.observationPeriod}</div>
-                    <div className="text-slate-500 mt-0.5">{row.spatialResolution}</div>
+                    <div className="text-slate-400 mt-0.5">{row.spatialResolution}</div>
                   </td>
                   <td className="py-3 text-slate-400">
                     <div className="text-slate-300">{row.scientificReference}</div>
-                    <div className="text-[11px] text-slate-500 mt-0.5">{row.confidenceNote}</div>
+                    <div className="text-[11px] text-slate-400 mt-0.5">{row.confidenceNote}</div>
                   </td>
                 </tr>
               ))}

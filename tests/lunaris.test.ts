@@ -373,3 +373,71 @@ test('Side-by-Side Comparison: Safe delta badges, zero-baseline guard, thermal m
   assert.equal(risk, Number((100 - pRim.monteCarlo.feasibilityProbabilityPct).toFixed(1)));
 });
 
+test('Input Validation Edge Cases: NaN falls back safely and flags error', () => {
+  const base = createInputsForSite('shackleton_rim');
+  const { sanitized, issues, hasErrors } = validateSimulationInputs({
+    ...base,
+    surfaceTempK: Number.NaN,
+    iceConcentrationPct: Number.POSITIVE_INFINITY,
+  });
+  assert.equal(hasErrors, true);
+  assert.equal(sanitized.surfaceTempK, 112);
+  assert.equal(sanitized.iceConcentrationPct, 0.8);
+  assert.ok(issues.some((i) => i.field === 'surfaceTempK' && i.severity === 'error'));
+  assert.ok(issues.some((i) => i.field === 'iceConcentrationPct' && i.severity === 'error'));
+});
+
+test('Input Validation Edge Cases: negative numbers clamp to minimum bounds', () => {
+  const base = createInputsForSite('shackleton_rim');
+  const { sanitized, issues, hasErrors } = validateSimulationInputs({
+    ...base,
+    excavationDepthM: -3.5,
+    solarPanelAreaM2: -20,
+    iceConcentrationPct: -4,
+  });
+  assert.equal(hasErrors, true);
+  assert.equal(sanitized.excavationDepthM, 0.05);
+  assert.equal(sanitized.solarPanelAreaM2, 1);
+  assert.equal(sanitized.iceConcentrationPct, 0);
+  assert.ok(issues.length >= 3);
+});
+
+test('Input Validation Edge Cases: huge values clamp to maximum bounds', () => {
+  const base = createInputsForSite('shackleton_rim');
+  const { sanitized, issues, hasErrors } = validateSimulationInputs({
+    ...base,
+    surfaceTempK: 999999,
+    solarPanelAreaM2: 1e7,
+    storedEnergyKwh: 1e9,
+  });
+  assert.equal(hasErrors, true);
+  assert.equal(sanitized.surfaceTempK, 410);
+  assert.equal(sanitized.solarPanelAreaM2, 2000);
+  assert.equal(sanitized.storedEnergyKwh, 25000);
+  assert.ok(issues.length >= 3);
+});
+
+test('Input Validation Edge Cases: missing fields in empty partial payload use safe defaults and flag errors', () => {
+  const { sanitized, issues, hasErrors } = validateSimulationInputs({});
+  assert.equal(hasErrors, true);
+  assert.equal(sanitized.siteId, 'shackleton_rim');
+  assert.equal(sanitized.oxygenMethod, 'hydrogen_reduction');
+  assert.equal(sanitized.energyStrategy, 'proportional');
+  assert.ok(issues.length > 5);
+});
+
+test('Input Validation Edge Cases: numeric strings coerce while non-numeric strings fall back with errors', () => {
+  const base = createInputsForSite('shackleton_rim');
+  const numericAsString = '125' as unknown as number;
+  const nonNumericString = 'invalid-temp' as unknown as number;
+  const { sanitized, issues, hasErrors } = validateSimulationInputs({
+    ...base,
+    solarExposureHours: numericAsString,
+    surfaceTempK: nonNumericString,
+  });
+  assert.equal(hasErrors, true);
+  assert.equal(sanitized.solarExposureHours, 125);
+  assert.equal(sanitized.surfaceTempK, 112);
+  assert.ok(issues.some((i) => i.field === 'surfaceTempK' && i.severity === 'error'));
+  assert.ok(!issues.some((i) => i.field === 'solarExposureHours'));
+});

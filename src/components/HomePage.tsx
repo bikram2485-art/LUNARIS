@@ -57,6 +57,26 @@ const CAPABILITIES = [
   },
 ];
 
+const CapabilityCard = React.memo<{ cap: (typeof CAPABILITIES)[number] }>(({ cap }) => {
+  const Icon = cap.icon;
+  return (
+    <div className="bg-[#0B101B] border border-slate-800 rounded p-6 flex flex-col justify-between hover:border-slate-700 transition-colors">
+      <div>
+        <div className="flex items-center justify-between gap-4 mb-4">
+          <span className="font-mono text-xs text-slate-400">{cap.index}</span>
+          <Icon className="h-4 w-4 text-cyan-400" aria-hidden="true" />
+        </div>
+        <h3 className="font-display text-lg font-semibold text-white">{cap.title}</h3>
+        <p className="mt-2 text-sm text-slate-400 leading-relaxed">{cap.description}</p>
+      </div>
+      <div className="mt-5 pt-4 border-t border-slate-800/80 font-mono text-xs text-cyan-300">
+        {cap.metric}
+      </div>
+    </div>
+  );
+});
+CapabilityCard.displayName = 'CapabilityCard';
+
 export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
   const [heroImgError, setHeroImgError] = React.useState(false);
   const [plantImgError, setPlantImgError] = React.useState(false);
@@ -70,12 +90,21 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
           <img
             src="/src/assets/images/lunar_south_pole_hero_1796735940758.jpg"
             alt="Lunar South Pole crater rim under low-angle grazing sunlight with distant Earth crescent"
+            width={1376}
+            height={768}
+            loading="eager"
+            fetchPriority="high"
             referrerPolicy="no-referrer"
             onError={() => setHeroImgError(true)}
             className="absolute inset-0 h-full w-full object-cover object-center"
           />
         ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-[#07090E] via-[#0F172A] to-[#07090E]" />
+          <div className="absolute inset-0 bg-gradient-to-br from-[#07090E] via-[#0F172A] to-[#07090E] flex items-start justify-end p-6 sm:p-10">
+            <div className="rounded border border-slate-700/70 bg-[#0B101B]/80 px-4 py-3 max-w-xs text-xs font-mono text-slate-400">
+              Lunar South Pole crater rim under low-angle grazing sunlight with distant Earth
+              crescent
+            </div>
+          </div>
         )}
 
         {/* Measured Contrast Scrim */}
@@ -105,7 +134,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                 className="inline-flex items-center gap-2.5 rounded border border-cyan-400/50 bg-cyan-500 px-6 py-3 text-sm font-semibold text-slate-950 hover:bg-cyan-400 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
               >
                 <span>Launch Simulation</span>
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
               <button
                 type="button"
@@ -162,14 +191,14 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                 <div className="mt-1 font-mono text-xl font-semibold tabular-nums text-cyan-300">
                   &le; 110 K
                 </div>
-                <div className="text-xs text-slate-500 mt-0.5">Vacuum persistence threshold</div>
+                <div className="text-xs text-slate-400 mt-0.5">Vacuum persistence threshold</div>
               </div>
               <div>
                 <div className="text-xs text-slate-400">Bound Regolith Oxygen</div>
                 <div className="mt-1 font-mono text-xl font-semibold tabular-nums text-amber-400">
                   41 – 44 % wt
                 </div>
-                <div className="text-xs text-slate-500 mt-0.5">Silicate &amp; ilmenite oxides</div>
+                <div className="text-xs text-slate-400 mt-0.5">Silicate &amp; ilmenite oxides</div>
               </div>
             </div>
           </div>
@@ -181,13 +210,21 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                   <img
                     src="/src/assets/images/lunar_isru_plant_1796735942080.jpg"
                     alt="Modular lunar ISRU thermal extractor and molten regolith electrolysis reactor with solar arrays"
+                    width={1200}
+                    height={896}
+                    loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     onError={() => setPlantImgError(true)}
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <div className="h-full w-full flex items-center justify-center text-slate-500 text-xs font-mono">
-                    ISRU Processing Plant Visualization
+                  <div className="h-full w-full flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#0B101B] via-[#111827] to-[#07090E] p-4 text-center">
+                    <Flame className="h-5 w-5 text-slate-400" aria-hidden="true" />
+                    <span className="text-slate-400 text-xs font-mono leading-snug">
+                      Modular lunar ISRU thermal extractor and molten regolith electrolysis reactor
+                      with solar arrays
+                    </span>
                   </div>
                 )}
               </div>
@@ -217,13 +254,21 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                   <img
                     src="/src/assets/images/lunar_excavation_rover_1796735940798.jpg"
                     alt="Autonomous lunar bucket-wheel regolith excavation rover operating on polar ridge"
+                    width={1376}
+                    height={768}
+                    loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     onError={() => setRoverImgError(true)}
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <div className="h-full w-full flex items-center justify-center text-slate-500 text-xs font-mono">
-                    Excavation Rover Visualization
+                  <div className="h-full w-full flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#0B101B] via-[#111827] to-[#07090E] p-4 text-center">
+                    <Layers className="h-5 w-5 text-slate-400" aria-hidden="true" />
+                    <span className="text-slate-400 text-xs font-mono leading-snug">
+                      Autonomous lunar bucket-wheel regolith excavation rover operating on polar
+                      ridge
+                    </span>
                   </div>
                 )}
               </div>
@@ -233,8 +278,8 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                     Low-Gravity Regolith Excavation
                   </h3>
                   <p className="mt-2 text-xs text-slate-400 leading-relaxed">
-                    Accounts for 1.62 m/s² excavation traction, depth-dependent compaction drag,
-                    and bucket-wheel throughput limits.
+                    Accounts for 1.62 m/s² excavation traction, depth-dependent compaction drag, and
+                    bucket-wheel throughput limits.
                   </p>
                 </div>
                 <button
@@ -268,27 +313,9 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {CAPABILITIES.map((cap) => {
-            const Icon = cap.icon;
-            return (
-              <div
-                key={cap.index}
-                className="bg-[#0B101B] border border-slate-800 rounded p-6 flex flex-col justify-between hover:border-slate-700 transition-colors"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-4 mb-4">
-                    <span className="font-mono text-xs text-slate-500">{cap.index}</span>
-                    <Icon className="h-4 w-4 text-cyan-400" />
-                  </div>
-                  <h3 className="font-display text-lg font-semibold text-white">{cap.title}</h3>
-                  <p className="mt-2 text-sm text-slate-400 leading-relaxed">{cap.description}</p>
-                </div>
-                <div className="mt-5 pt-4 border-t border-slate-800/80 font-mono text-xs text-cyan-300">
-                  {cap.metric}
-                </div>
-              </div>
-            );
-          })}
+          {CAPABILITIES.map((cap) => (
+            <CapabilityCard key={cap.index} cap={cap} />
+          ))}
         </div>
       </section>
     </div>

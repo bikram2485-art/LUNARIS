@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Pause, Play, RotateCcw } from 'lucide-react';
 import { OXYGEN_METHOD_SPECS } from '../data/lunarSites';
 import { SimulationInputs, SimulationResponse } from '../types/simulation';
+import { RangeSliderField } from './ui/RangeSliderField';
 
 interface ExcavationDigitalTwinProps {
   inputs: SimulationInputs;
@@ -49,8 +50,10 @@ export const ExcavationDigitalTwin: React.FC<ExcavationDigitalTwinProps> = ({
   const oxMethod = OXYGEN_METHOD_SPECS[inputs.oxygenMethod];
 
   const isFeasible = physics?.energyFeasibility !== 'Infeasible';
-  const waterActive = (physics?.waterFeedstockMassKg ?? 0) > 0 && (physics?.waterThrottleRatio ?? 0) > 0;
-  const oxygenActive = (physics?.oxygenFeedstockMassKg ?? 0) > 0 && (physics?.oxygenThrottleRatio ?? 0) > 0;
+  const waterActive =
+    (physics?.waterFeedstockMassKg ?? 0) > 0 && (physics?.waterThrottleRatio ?? 0) > 0;
+  const oxygenActive =
+    (physics?.oxygenFeedstockMassKg ?? 0) > 0 && (physics?.oxygenThrottleRatio ?? 0) > 0;
 
   return (
     <div className="bg-[#0B101B] border border-slate-800 rounded p-6 space-y-5">
@@ -64,7 +67,8 @@ export const ExcavationDigitalTwin: React.FC<ExcavationDigitalTwinProps> = ({
             Surface Excavation, Material Routing &amp; Dual-Pathway Extraction
           </h2>
           <p className="text-xs text-slate-400">
-            Driven live by the backend physics engine · {inputs.siteName} ({inputs.energyStrategy.replace('_', ' ')})
+            Driven live by the backend physics engine · {inputs.siteName} (
+            {inputs.energyStrategy.replace('_', ' ')})
           </p>
         </div>
 
@@ -74,7 +78,11 @@ export const ExcavationDigitalTwin: React.FC<ExcavationDigitalTwinProps> = ({
             onClick={() => setIsRunning((r) => !r)}
             className="inline-flex items-center gap-1.5 rounded border border-cyan-400/50 bg-cyan-500/15 px-3.5 py-1.5 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25 transition-colors"
           >
-            {isRunning ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+            {isRunning ? (
+              <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+            ) : (
+              <Play className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
             <span>{isRunning ? 'Pause' : 'Start'}</span>
           </button>
           <button
@@ -85,7 +93,7 @@ export const ExcavationDigitalTwin: React.FC<ExcavationDigitalTwinProps> = ({
             }}
             className="inline-flex items-center gap-1.5 rounded border border-slate-700 bg-[#07090E] px-3 py-1.5 text-xs font-medium text-slate-300 hover:border-slate-500"
           >
-            <RotateCcw className="h-3.5 w-3.5" />
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Reset</span>
           </button>
         </div>
@@ -93,60 +101,42 @@ export const ExcavationDigitalTwin: React.FC<ExcavationDigitalTwinProps> = ({
 
       {/* Interactive Quick Controls Bar */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-[#07090E] border border-slate-800 rounded p-4">
-        <div>
-          <div className="flex justify-between text-xs mb-1">
-            <span className="text-slate-300">Excavation Depth (D)</span>
-            <span className="font-mono tabular-nums text-cyan-300">
-              {inputs.excavationDepthM.toFixed(2)} m
-            </span>
-          </div>
-          <input
-            type="range"
-            min={0.05}
-            max={3.0}
-            step={0.05}
-            value={inputs.excavationDepthM}
-            onChange={(e) => onUpdate({ excavationDepthM: parseFloat(e.target.value) })}
-            className="lunaris-slider"
-          />
-        </div>
+        <RangeSliderField
+          label="Excavation Depth (D)"
+          valueText={`${inputs.excavationDepthM.toFixed(2)} m`}
+          ariaValueText={`${inputs.excavationDepthM.toFixed(2)} meters`}
+          min={0.05}
+          max={3.0}
+          step={0.05}
+          value={inputs.excavationDepthM}
+          onChange={(val) => onUpdate({ excavationDepthM: val })}
+        />
 
-        <div>
-          <div className="flex justify-between text-xs mb-1">
-            <span className="text-slate-300">Excavation Area (A)</span>
-            <span className="font-mono tabular-nums text-cyan-300">{inputs.excavationAreaM2} m²</span>
-          </div>
-          <input
-            type="range"
-            min={1}
-            max={250}
-            step={1}
-            value={inputs.excavationAreaM2}
-            onChange={(e) => onUpdate({ excavationAreaM2: parseFloat(e.target.value) })}
-            className="lunaris-slider"
-          />
-        </div>
+        <RangeSliderField
+          label="Excavation Area (A)"
+          valueText={`${inputs.excavationAreaM2} m²`}
+          ariaValueText={`${inputs.excavationAreaM2} square meters`}
+          min={1}
+          max={250}
+          step={1}
+          value={inputs.excavationAreaM2}
+          onChange={(val) => onUpdate({ excavationAreaM2: val })}
+        />
 
-        <div>
-          <div className="flex justify-between text-xs mb-1">
-            <span className="text-slate-300">Mission Timeline Scrubber</span>
-            <span className="font-mono tabular-nums text-amber-300">
-              {Math.round(progress * 100)}% ({((physics?.excavationDurationHours ?? 0) * progress).toFixed(1)} h)
-            </span>
-          </div>
-          <input
-            type="range"
-            min={0}
-            max={1}
-            step={0.01}
-            value={progress}
-            onChange={(e) => {
-              setIsRunning(false);
-              setProgress(parseFloat(e.target.value));
-            }}
-            className="lunaris-slider"
-          />
-        </div>
+        <RangeSliderField
+          label="Mission Timeline Scrubber"
+          valueText={`${Math.round(progress * 100)}% (${((physics?.excavationDurationHours ?? 0) * progress).toFixed(1)} h)`}
+          valueClassName="text-amber-300"
+          ariaValueText={`${Math.round(progress * 100)} percent complete`}
+          min={0}
+          max={1}
+          step={0.01}
+          value={progress}
+          onChange={(val) => {
+            setIsRunning(false);
+            setProgress(val);
+          }}
+        />
       </div>
 
       {/* Animated Engineering 2D Schematic */}
@@ -175,9 +165,30 @@ export const ExcavationDigitalTwin: React.FC<ExcavationDigitalTwinProps> = ({
 
           {/* Solar Illumination Rays (visible when illuminationPct > 0) */}
           {inputs.illuminationPct > 0 && (
-            <g opacity={Math.max(0.12, (inputs.illuminationPct / 100) * (1 - inputs.shadingPct / 100))}>
-              <line x1="590" y1="15" x2="670" y2="95" stroke="#FBBF24" strokeWidth="1.2" strokeDasharray="4 4" />
-              <line x1="620" y1="15" x2="700" y2="95" stroke="#FBBF24" strokeWidth="1.2" strokeDasharray="4 4" />
+            <g
+              opacity={Math.max(
+                0.12,
+                (inputs.illuminationPct / 100) * (1 - inputs.shadingPct / 100),
+              )}
+            >
+              <line
+                x1="590"
+                y1="15"
+                x2="670"
+                y2="95"
+                stroke="#FBBF24"
+                strokeWidth="1.2"
+                strokeDasharray="4 4"
+              />
+              <line
+                x1="620"
+                y1="15"
+                x2="700"
+                y2="95"
+                stroke="#FBBF24"
+                strokeWidth="1.2"
+                strokeDasharray="4 4"
+              />
               <circle cx="575" cy="24" r="10" fill="#F59E0B" opacity="0.85" />
             </g>
           )}
@@ -188,18 +199,46 @@ export const ExcavationDigitalTwin: React.FC<ExcavationDigitalTwinProps> = ({
           {/* Solar Array Wing & Battery Bank */}
           <g transform="translate(650, 88)">
             <rect x="42" y="45" width="6" height="107" fill="#64748B" />
-            <polygon points="0,12 90,0 90,34 0,46" fill="#0E7490" stroke="#22D3EE" strokeWidth="1.2" />
+            <polygon
+              points="0,12 90,0 90,34 0,46"
+              fill="#0E7490"
+              stroke="#22D3EE"
+              strokeWidth="1.2"
+            />
             <line x1="30" y1="8" x2="30" y2="42" stroke="#164E63" strokeWidth="1" />
             <line x1="60" y1="4" x2="60" y2="38" stroke="#164E63" strokeWidth="1" />
-            <text x="45" y="65" textAnchor="middle" fill="#22D3EE" fontSize="10" fontFamily="monospace">
+            <text
+              x="45"
+              y="65"
+              textAnchor="middle"
+              fill="#22D3EE"
+              fontSize="10"
+              fontFamily="monospace"
+            >
               PV: {physics?.solarEnergyKwh.toFixed(0) ?? 0} kWh
             </text>
           </g>
 
           {/* Battery & Power Conditioning Unit */}
           <g transform="translate(765, 165)">
-            <rect x="0" y="0" width="130" height="72" rx="3" fill="#0B101B" stroke="#334155" strokeWidth="1.2" />
-            <text x="10" y="18" fill="#E2E8F0" fontSize="10" fontFamily="monospace" fontWeight="bold">
+            <rect
+              x="0"
+              y="0"
+              width="130"
+              height="72"
+              rx="3"
+              fill="#0B101B"
+              stroke="#334155"
+              strokeWidth="1.2"
+            />
+            <text
+              x="10"
+              y="18"
+              fill="#E2E8F0"
+              fontSize="10"
+              fontFamily="monospace"
+              fontWeight="bold"
+            >
               POWER &amp; STORAGE
             </text>
             <text x="10" y="34" fill="#38BDF8" fontSize="9.5" fontFamily="monospace">
@@ -230,15 +269,39 @@ export const ExcavationDigitalTwin: React.FC<ExcavationDigitalTwinProps> = ({
             strokeWidth="1"
             strokeDasharray="3 2"
           />
-          <text x="46" y={240 + trenchDepthPx + 14} fill="#94A3B8" fontSize="9.5" fontFamily="monospace">
-            TRENCH DEPTH: {inputs.excavationDepthM.toFixed(2)} m · SUBSURFACE: {physics?.thermal.estimatedSubsurfaceTempK ?? '—'} K
+          <text
+            x="46"
+            y={240 + trenchDepthPx + 14}
+            fill="#94A3B8"
+            fontSize="9.5"
+            fontFamily="monospace"
+          >
+            TRENCH DEPTH: {inputs.excavationDepthM.toFixed(2)} m · SUBSURFACE:{' '}
+            {physics?.thermal.estimatedSubsurfaceTempK ?? '—'} K
           </text>
 
           {/* Robotic Excavator Rover */}
           <g transform={`translate(${isFeasible ? roverX : 65}, 198)`}>
             {/* Rover body */}
-            <rect x="0" y="6" width="52" height="22" rx="2" fill="#D97706" stroke="#FBBF24" strokeWidth="1" />
-            <rect x="8" y="-4" width="18" height="10" fill="#1E293B" stroke="#64748B" strokeWidth="1" />
+            <rect
+              x="0"
+              y="6"
+              width="52"
+              height="22"
+              rx="2"
+              fill="#D97706"
+              stroke="#FBBF24"
+              strokeWidth="1"
+            />
+            <rect
+              x="8"
+              y="-4"
+              width="18"
+              height="10"
+              fill="#1E293B"
+              stroke="#64748B"
+              strokeWidth="1"
+            />
             {/* Wheels */}
             <circle cx="10" cy="34" r="7" fill="#0F172A" stroke="#94A3B8" strokeWidth="1.5" />
             <circle cx="28" cy="34" r="7" fill="#0F172A" stroke="#94A3B8" strokeWidth="1.5" />
@@ -269,14 +332,30 @@ export const ExcavationDigitalTwin: React.FC<ExcavationDigitalTwinProps> = ({
 
           {/* Batch Splitter Hopper */}
           <g transform="translate(300, 175)">
-            <polygon points="0,0 70,0 56,36 14,36" fill="#111827" stroke="#64748B" strokeWidth="1.2" />
-            <text x="35" y="21" textAnchor="middle" fill="#E2E8F0" fontSize="9.5" fontFamily="monospace">
+            <polygon
+              points="0,0 70,0 56,36 14,36"
+              fill="#111827"
+              stroke="#64748B"
+              strokeWidth="1.2"
+            />
+            <text
+              x="35"
+              y="21"
+              textAnchor="middle"
+              fill="#E2E8F0"
+              fontSize="9.5"
+              fontFamily="monospace"
+            >
               SPLITTER
             </text>
           </g>
 
           {/* Branch A -> Water Extraction Unit */}
-          <path d="M 355 185 L 430 120" stroke={waterActive ? '#06B6D4' : '#334155'} strokeWidth="2.5" />
+          <path
+            d="M 355 185 L 430 120"
+            stroke={waterActive ? '#06B6D4' : '#334155'}
+            strokeWidth="2.5"
+          />
           {waterActive && isRunning && (
             <circle r="3" fill="#22D3EE">
               <animateMotion dur="1.6s" repeatCount="indefinite" path="M 355 185 L 430 120" />
@@ -294,7 +373,14 @@ export const ExcavationDigitalTwin: React.FC<ExcavationDigitalTwinProps> = ({
               stroke={waterActive ? '#22D3EE' : '#334155'}
               strokeWidth="1.4"
             />
-            <text x="10" y="18" fill="#22D3EE" fontSize="10" fontFamily="monospace" fontWeight="bold">
+            <text
+              x="10"
+              y="18"
+              fill="#22D3EE"
+              fontSize="10"
+              fontFamily="monospace"
+              fontWeight="bold"
+            >
               WATER THERMAL EXTRACTOR
             </text>
             <text x="10" y="34" fill="#CBD5E1" fontSize="9.5" fontFamily="monospace">
@@ -304,15 +390,20 @@ export const ExcavationDigitalTwin: React.FC<ExcavationDigitalTwinProps> = ({
               Recovered: {waterRecovered.toFixed(2)} kg H2O
             </text>
             <text x="10" y="62" fill="#94A3B8" fontSize="9.5" fontFamily="monospace">
-              Alloc: {physics?.waterAllocatedEnergyKwh.toFixed(0) ?? 0} kWh ({((physics?.waterThrottleRatio ?? 0) * 100).toFixed(0)}%)
+              Alloc: {physics?.waterAllocatedEnergyKwh.toFixed(0) ?? 0} kWh (
+              {((physics?.waterThrottleRatio ?? 0) * 100).toFixed(0)}%)
             </text>
-            <text x="10" y="75" fill="#64748B" fontSize="8.5" fontFamily="monospace">
+            <text x="10" y="75" fill="#94A3B8" fontSize="8.5" fontFamily="monospace">
               Status: {physics?.waterFeasibility ?? '—'}
             </text>
           </g>
 
           {/* Branch B -> Oxygen Reactor Unit */}
-          <path d="M 355 202 L 430 202" stroke={oxygenActive ? '#F59E0B' : '#334155'} strokeWidth="2.5" />
+          <path
+            d="M 355 202 L 430 202"
+            stroke={oxygenActive ? '#F59E0B' : '#334155'}
+            strokeWidth="2.5"
+          />
           {oxygenActive && isRunning && (
             <circle r="3" fill="#FBBF24">
               <animateMotion dur="1.6s" repeatCount="indefinite" path="M 355 202 L 430 202" />
@@ -330,7 +421,14 @@ export const ExcavationDigitalTwin: React.FC<ExcavationDigitalTwinProps> = ({
               stroke={oxygenActive ? '#F59E0B' : '#334155'}
               strokeWidth="1.4"
             />
-            <text x="10" y="17" fill="#FBBF24" fontSize="10" fontFamily="monospace" fontWeight="bold">
+            <text
+              x="10"
+              y="17"
+              fill="#FBBF24"
+              fontSize="10"
+              fontFamily="monospace"
+              fontWeight="bold"
+            >
               OXYGEN REACTOR ({oxMethod.shortLabel})
             </text>
             <text x="10" y="33" fill="#CBD5E1" fontSize="9.5" fontFamily="monospace">
@@ -340,9 +438,10 @@ export const ExcavationDigitalTwin: React.FC<ExcavationDigitalTwinProps> = ({
               Produced: {oxygenProduced.toFixed(2)} kg O2
             </text>
             <text x="10" y="61" fill="#94A3B8" fontSize="9.5" fontFamily="monospace">
-              Alloc: {physics?.oxygenAllocatedEnergyKwh.toFixed(0) ?? 0} kWh ({((physics?.oxygenThrottleRatio ?? 0) * 100).toFixed(0)}%)
+              Alloc: {physics?.oxygenAllocatedEnergyKwh.toFixed(0) ?? 0} kWh (
+              {((physics?.oxygenThrottleRatio ?? 0) * 100).toFixed(0)}%)
             </text>
-            <text x="10" y="75" fill="#64748B" fontSize="8.5" fontFamily="monospace">
+            <text x="10" y="75" fill="#94A3B8" fontSize="8.5" fontFamily="monospace">
               Status: {physics?.oxygenFeasibility ?? '—'}
             </text>
           </g>
@@ -356,11 +455,11 @@ export const ExcavationDigitalTwin: React.FC<ExcavationDigitalTwinProps> = ({
       {/* Live Twin Telemetry Counters */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 font-mono tabular-nums text-xs">
         <div className="bg-[#07090E] border border-slate-800 rounded p-3">
-          <span className="text-slate-500 block">Excavated To Date</span>
+          <span className="text-slate-400 block">Excavated To Date</span>
           <span className="text-base font-semibold text-white">{excavatedMass.toFixed(0)} kg</span>
         </div>
         <div className="bg-[#07090E] border border-slate-800 rounded p-3">
-          <span className="text-slate-500 block">Processed Mass</span>
+          <span className="text-slate-400 block">Processed Mass</span>
           <span className="text-base font-semibold text-slate-200">
             {(inputs.allowSequentialTailingsReuse
               ? Math.max(processedWaterMass, processedOxygenMass)
@@ -370,15 +469,19 @@ export const ExcavationDigitalTwin: React.FC<ExcavationDigitalTwinProps> = ({
           </span>
         </div>
         <div className="bg-[#07090E] border border-slate-800 rounded p-3">
-          <span className="text-slate-500 block">Water Recovered</span>
-          <span className="text-base font-semibold text-cyan-300">{waterRecovered.toFixed(2)} kg</span>
+          <span className="text-slate-400 block">Water Recovered</span>
+          <span className="text-base font-semibold text-cyan-300">
+            {waterRecovered.toFixed(2)} kg
+          </span>
         </div>
         <div className="bg-[#07090E] border border-slate-800 rounded p-3">
-          <span className="text-slate-500 block">Oxygen Produced</span>
-          <span className="text-base font-semibold text-amber-300">{oxygenProduced.toFixed(2)} kg</span>
+          <span className="text-slate-400 block">Oxygen Produced</span>
+          <span className="text-base font-semibold text-amber-300">
+            {oxygenProduced.toFixed(2)} kg
+          </span>
         </div>
         <div className="bg-[#07090E] border border-slate-800 rounded p-3">
-          <span className="text-slate-500 block">Energy Consumed</span>
+          <span className="text-slate-400 block">Energy Consumed</span>
           <span className="text-base font-semibold text-emerald-400">
             {energyConsumed.toFixed(0)} kWh
           </span>

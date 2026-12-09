@@ -1,0 +1,16 @@
+dist/
+node_modules/
+coverage/
+playwright-report/
+test-results/
+package-lock.json
+*.md
+*.json
+src/server/calculations/
+src/server/models/
+src/data/lunarSites.ts
+src/hooks/
+src/services/reportGenerator.ts
+src/types/
+src/utils/
+tests/lunaris.test.ts

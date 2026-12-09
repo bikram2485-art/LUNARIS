@@ -9,7 +9,7 @@ import {
 export function generateRecommendations(
   inputs: SimulationInputs,
   physics: PhysicsResults,
-  savedScenarios: SavedScenario[] = []
+  savedScenarios: SavedScenario[] = [],
 ): RecommendationItem[] {
   const recs: RecommendationItem[] = [];
 
@@ -44,11 +44,15 @@ export function generateRecommendations(
   }
 
   // 2. 1D Subsurface Thermal Stability Analysis
-  if (inputs.iceConcentrationPct > 0.1 && physics.thermal.thermalFeasibility !== 'Cryogenic-Stable') {
+  if (
+    inputs.iceConcentrationPct > 0.1 &&
+    physics.thermal.thermalFeasibility !== 'Cryogenic-Stable'
+  ) {
     recs.push({
       id: 'rec-thermal-subsurface',
       category: 'thermal',
-      priority: physics.thermal.thermalFeasibility === 'Thermally-Unstable' ? 'critical' : 'advisory',
+      priority:
+        physics.thermal.thermalFeasibility === 'Thermally-Unstable' ? 'critical' : 'advisory',
       title: `1D Thermal Model: ${physics.thermal.thermalFeasibility} (${physics.thermal.estimatedSubsurfaceTempK} K)`,
       detail: `${physics.thermal.explanation} Thermal skin depth is ${physics.thermal.thermalSkinDepthM} m. Remember: low temperatures support stability but do not confirm ice presence.`,
       impactMetric: `Stability: ${(physics.iceThermalStabilityFactor * 100).toFixed(0)}%`,
@@ -115,7 +119,7 @@ export function generateRecommendations(
     const validSaved = savedScenarios.filter((s) => s.physics.achievableWaterKg > 0.1);
     if (validSaved.length > 0) {
       const bestSavedWater = [...validSaved].sort(
-        (a, b) => a.physics.waterSpecificEnergyKwhPerKg - b.physics.waterSpecificEnergyKwhPerKg
+        (a, b) => a.physics.waterSpecificEnergyKwhPerKg - b.physics.waterSpecificEnergyKwhPerKg,
       )[0];
       if (
         bestSavedWater &&
